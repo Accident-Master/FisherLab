@@ -1,0 +1,33 @@
+{
+  "build": "fl-v3.3.2-rc1",
+  "files": {
+    "__init__.py": "274d85601286cea83e3d0d5b56e5b85b418758c2c1f6377990f02afe5e307445",
+    "api.py": "277a39cc80f1f59f55682792bdaaad2daed5c71681b7dc1656901ef2bc818a26",
+    "branches.py": "257b4984faebfc5dfee8c083c7467de8acbfd233434de0b2ad01534e6234f0d6",
+    "custom.py": "bd9fdc8ccad99e3a7ab2ea16a94f10e2ff95d7c3dd32f814d5200804206e439a",
+    "custom_tools.py": "4bcd8b0eb38f3f0ab24a0c54595b8aef53299f89f0bd539c8f1cbf9ae428bb1f",
+    "domain.py": "ef4db95883176f3489f20b3ae226037a27e13a42113a0d95e0d2a107d63b2e89",
+    "fisherlab/__init__.py": "b63e34ae078a12e68eade98c11bc005c57133afc9e048eac64c5f6fb7208621f",
+    "fisherlab/contracts.py": "d30659c9e0c3663172751dfcf468f2132a2b620b1f85d2df2f135a7e184e5f58",
+    "fisherlab/css_table.py": "8d307890a1b02eb3a82e85d521ea6ce31a79465ccdcb49ffe085f61e6f544c69",
+    "fisherlab/dynamics.py": "a1afc52fb68b3c51cc42505ee7d5f9cd9245783d3ddab174f9e889443f288c63",
+    "fisherlab/events.py": "cd67f44fba8d9b6fa7d518ad787b8ed9851271f3a63a9d5d0a766f3423b1419c",
+    "fisherlab/experiments.py": "0bcf4ff5b5b93be5b57af7890808b69b0e7d59c0054bcdb42635080412ea1703",
+    "fisherlab/measures.py": "eaeb39e4fec418c9b990ecf6e90f15273972e568460a94c6ed6e51f386c230ad",
+    "fisherlab/memory.py": "3e7986dfa474576e90ec37cca46c38d11ca37d05304fe593ac3d94e3d0104b14",
+    "fisherlab/network.py": "6f479d162b5d9f3f504ba162d2a739251ebf44f56727efd6283e910427ed9895",
+    "fisherlab/policy.py": "2be1d0a97331c1ec371446171592da2d970f9f929225146e34a370edbe95876c",
+    "fisherlab/population.py": "82ea29d3e82b9596e43e38f1d450011e23c237d3e0a8aa0f64e434a8e7d40270",
+    "fisherlab/sampling.py": "88efd65caea7cc24a060eca4c985bfd505c6a8518fcfbf8881cf01907406deff",
+    "fisherlab/society.py": "b2c0b36ff62f044dd780c0e9e5dab50600fc0819cb07120ac79bbe97b2b4f85f",
+    "interview.py": "aefe19157ec0bca5d52d2571c697427bc62a85bf37d33c1fa68054046bbd15a9",
+    "memory.py": "27fc5af424f4593679d5a690996ec26e24c586ed79f55205bedca023af0af6b1",
+    "metrics.py": "b02055934b2b2beeb4d49f3aef79385bde713a9d2208e06a4f8da8b6add66602",
+    "personas.py": "e2c5df1cd51977ce969c1eef04fd43beae78d0516da0285152e524663441c811",
+    "retrieve.py": "d62ae678702a98f5ebd7dba4acdfa355cff4f877f5df2cf0a11a8c567b71c972",
+    "rng.py": "6137baf4fcec78c78ffd75cc2ff66f1f247fa0bd17ea09351795624726da8dba",
+    "scan.py": "cad1487be293dae442ab1b38776aa429d8b85ab13a8b5c33a1a922eee8b28719",
+    "simulation.py": "c4c9b2827d5c254beed9cfbcf3f3a47a6e9da4fc7f8d3a0658287e3541a5ef7b",
+    "survey.py": "24dbab1c33ff631e5a5af21df44540531b09d2d004723f7a2f20d52f586ddd07"
+  }
+}

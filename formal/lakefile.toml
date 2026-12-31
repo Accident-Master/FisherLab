@@ -1,0 +1,10 @@
+name = "fisherlab"
+version = "0.1.0"
+defaultTargets = ["FisherLab", "fisherlab_eval"]
+
+[[lean_lib]]
+name = "FisherLab"
+
+[[lean_exe]]
+name = "fisherlab_eval"
+root = "Main"

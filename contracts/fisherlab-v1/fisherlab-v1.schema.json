@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fisherlab.local/contracts/fisherlab-v1/envelope.schema.json",
+  "title": "FisherLab V3 WFL/1.0 fisherlab.v1 Contract Schema",
+  "type": "object",
+  "$defs": {
+    "bps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "draw": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999
+    },
+    "signed_bps": {
+      "type": "integer",
+      "minimum": -10000,
+      "maximum": 10000
+    },
+    "stable_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9._:-]+$"
+    },
+    "service_state": {
+      "type": "string",
+      "enum": ["none", "applied", "blocked", "completed"]
+    },
+    "communication_action": {
+      "type": "string",
+      "enum": ["silent", "ask", "explain", "challenge", "relay"]
+    },
+    "service_action": {
+      "type": "string",
+      "enum": ["none", "apply", "defer", "retry"]
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["reach", "speak", "apply", "relay"]
+    },
+    "command_envelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["command_id", "experiment_id", "branch_id", "expected_revision", "kind", "payload"],
+      "properties": {
+        "command_id": {"$ref": "#/$defs/stable_id"},
+        "experiment_id": {"$ref": "#/$defs/stable_id"},
+        "branch_id": {"$ref": "#/$defs/stable_id"},
+        "expected_revision": {"type": "integer", "minimum": 0},
+        "kind": {"type": "string", "minLength": 1, "maxLength": 48},
+        "payload": {"type": "object"}
+      }
+    },
+    "model_decision_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["communication", "text", "target_id", "service_action", "evidence_ids", "reason_code"],
+      "properties": {
+        "communication": {"$ref": "#/$defs/communication_action"},
+        "text": {"type": "string", "maxLength": 160},
+        "target_id": {"type": "string", "maxLength": 80},
+        "service_action": {"$ref": "#/$defs/service_action"},
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {"$ref": "#/$defs/stable_id"}
+        },
+        "reason_code": {"type": "string", "minLength": 1, "maxLength": 64}
+      }
+    },
+    "survey_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answers"],
+      "properties": {
+        "answers": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["item_id", "value", "evidence_ids"],
+            "properties": {
+              "item_id": {"$ref": "#/$defs/stable_id"},
+              "value": {"type": ["string", "integer", "number", "array", "null"]},
+              "missing_reason": {"type": ["string", "null"], "enum": ["dk", "na", "refused", null]},
+              "evidence_ids": {
+                "type": "array",
+                "maxItems": 6,
+                "items": {"$ref": "#/$defs/stable_id"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "interview_proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer", "evidence_ids", "uncertainty"],
+      "properties": {
+        "answer": {"type": "string", "maxLength": 500},
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {"$ref": "#/$defs/stable_id"}
+        },
+        "uncertainty": {"type": "string", "enum": ["low", "medium", "high", "no_record"]}
+      }
+    },
+    "formal_batch_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "plan_hash", "stage", "round", "rows"],
+      "properties": {
+        "schema": {"const": "fisherlab-formal-1"},
+        "plan_hash": {"type": "string", "minLength": 8, "maxLength": 128},
+        "stage": {"type": "string", "enum": ["deliver", "decide", "verify_custom"]},
+        "round": {"type": "integer", "minimum": 0, "maximum": 30},
+        "rows": {"type": "array"}
+      }
+    },
+    "fl_error_code": {
+      "type": "string",
+      "enum": [
+        "INVALID_INPUT",
+        "ACCESS_DENIED",
+        "IDEMPOTENCY_CONFLICT",
+        "STALE_REVISION",
+        "PLAN_MISMATCH",
+        "CAPABILITY_MISSING",
+        "FORMAL_UNAVAILABLE",
+        "INVALID_PROOF",
+        "BUDGET_LIMIT",
+        "PROVIDER_UNKNOWN",
+        "INVALID_EVIDENCE"
+      ]
+    },
+    "wfl_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["protocol", "request_id", "op", "payload"],
+      "properties": {
+        "protocol": {"const": "WFL/1.0"},
+        "request_id": {"$ref": "#/$defs/stable_id"},
+        "op": {
+          "type": "string",
+          "enum": [
+            "fl_create", "fl_prepare", "fl_commit", "fl_graph",
+            "fl_memory", "fl_sample", "fl_answer", "fl_estimate", "fl_compare"
+          ]
+        },
+        "payload": {"type": "object"}
+      }
+    }
+  }
+}

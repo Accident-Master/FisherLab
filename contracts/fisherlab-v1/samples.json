@@ -1,0 +1,85 @@
+{
+  "valid": {
+    "command_envelope": {
+      "command_id": "cmd-001",
+      "experiment_id": "fl-abc123",
+      "branch_id": "main",
+      "expected_revision": 0,
+      "kind": "fl_create",
+      "payload": {"seed": 42}
+    },
+    "model_decision_proposal": {
+      "communication": "ask",
+      "text": "周六没有手机能现场登记吗？",
+      "target_id": "institution",
+      "service_action": "defer",
+      "evidence_ids": ["rc-25"],
+      "reason_code": "channel_unclear"
+    },
+    "survey_proposal": {
+      "answers": [
+        {"item_id": "Q1", "value": "是", "missing_reason": null, "evidence_ids": ["rc-25"]},
+        {"item_id": "Q3", "value": 4, "missing_reason": null, "evidence_ids": ["rc-25"]}
+      ]
+    },
+    "interview_proposal": {
+      "answer": "我第 2 轮收到服务中心通知，还在看时间安排。",
+      "evidence_ids": ["rc-25"],
+      "uncertainty": "medium"
+    },
+    "formal_batch_input": {
+      "schema": "fisherlab-formal-1",
+      "plan_hash": "deadbeef1234",
+      "stage": "decide",
+      "round": 1,
+      "rows": [{"row_id": "R001"}]
+    },
+    "wfl_request": {
+      "protocol": "WFL/1.0",
+      "request_id": "req-001",
+      "op": "fl_create",
+      "payload": {}
+    }
+  },
+  "invalid": {
+    "command_envelope": {
+      "command_id": "cmd-001",
+      "experiment_id": "fl-abc123",
+      "branch_id": "main",
+      "expected_revision": -1,
+      "kind": "fl_create",
+      "payload": {}
+    },
+    "model_decision_proposal": {
+      "communication": "hack_action",
+      "text": "extra",
+      "target_id": "institution",
+      "service_action": "apply",
+      "evidence_ids": ["a", "b", "c", "d"],
+      "reason_code": "x",
+      "extra_key": 1
+    },
+    "survey_proposal": {
+      "answers": [],
+      "surprise": true
+    },
+    "interview_proposal": {
+      "answer": "hi",
+      "evidence_ids": [],
+      "uncertainty": "certain_100"
+    },
+    "formal_batch_input": {
+      "schema": "wrong-schema",
+      "plan_hash": "short",
+      "stage": "decide",
+      "round": 99,
+      "rows": []
+    },
+    "wfl_request": {
+      "protocol": "WFL/9.9",
+      "request_id": "req-001",
+      "op": "unknown_op",
+      "payload": {}
+    }
+  }
+}

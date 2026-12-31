@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#062f31">
+<title>FisherLab · 计算社会科学与政策仿真实验室</title>
+<meta name="description" content="在本地创建一座虚拟城市，追踪通告的传播，访谈合成居民，复盘个体面板与事件研究。可直接回放 60 人离线实验。">
+<meta property="og:title" content="FisherLab · 一条政策，如何穿过一座城市？">
+<meta property="og:description" content="回放一场 60 人的合成实验，沿着消息的路径看个体决策与群体变化。">
+<meta property="og:image" content="https://accident-master.github.io/FisherLab/assets/cover.png">
+<link rel="icon" href="assets/fish.svg">
+<link rel="stylesheet" href="style.css">
+<script src="sample.js" defer></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#replay">跳至交互演示</a>
+<header>
+ <nav class="wrap" aria-label="主导航">
+  <a class="brand" href="#top"><img src="assets/fish.svg" alt="">FisherLab</a>
+  <div class="links"><a href="#replay">传播演示</a><a href="#lab">实验室</a><a href="#method">研究方法</a><a href="#start">开始使用</a></div>
+  <a class="source" href="https://github.com/Accident-Master/FisherLab">GitHub <span>↗</span></a>
+ </nav>
+</header>
+<main id="top">
+<section class="ocean">
+ <div class="wrap hero">
+  <img class="shoal" src="assets/shoal.svg" alt="由许多青色与金色小鱼汇聚成一条大鱼" width="760" height="560">
+  <div class="intro">
+   <p class="overline">计算社会科学与政策仿真实验室</p>
+   <h1>FisherLab</h1>
+   <h2>一条政策，如何穿过一座城市？</h2>
+   <p class="lead">发布一则通告，观察虚拟居民怎样获知、讨论与行动。<br class="desktop">沿着每一次收件，回到群体变化背后的个人选择。</p>
+   <div class="actions"><a class="primary" href="#replay">回放示例实验 <span>↓</span></a><a href="#start">在本地运行 <span>→</span></a></div>
+  </div>
+  <p class="edition">V3.4 <i></i> 离线规则可独立运行 <i></i> 模型接入可选</p>
+ </div>
+</section>
+<section id="replay" class="wrap block">
+ <div class="kicker">传播演示</div>
+ <div class="row"><h2>一张月票，六十位居民。</h2><p>某市推出每月 100 元的公交月票，不限次数，自愿办理。第 3 轮，官方通告送达 12 人。接下来，谁会把消息告诉谁？</p></div>
+ <div class="experiment">
+  <div class="map">
+    <div class="plot-top"><b id="round">第 3 轮</b><span id="phase">官方发布</span></div>
+    <svg id="spread" viewBox="0 0 630 348" aria-label="合成居民首次获知路径，每个节点代表一位居民" role="img"></svg>
+    <div class="legend"><span>直接获知</span><span>经居民获知</span><span>尚未获知</span></div>
+  </div>
+  <div class="readout">
+   <div><small>累计获知</small><strong><span id="total">12</span><em> / 60 人</em></strong></div>
+   <dl><div><dt>经居民首次获知</dt><dd id="indirect">0 人</dd></div><div><dt>累计参与讨论</dt><dd id="voices">6 人</dd></div></dl>
+   <p id="story" aria-live="polite"></p>
+  </div>
+  <div class="controls">
+   <button id="play" type="button">播放</button>
+   <div class="track"><input type="range" id="time" min="1" max="8" step="1" value="3" aria-label="切换实验轮次"><div id="ticks"></div></div>
+   <button id="reset" type="button">重置</button>
+  </div>
+ </div>
+ <p class="fine">拖动时间轴，或点击轮次。连线只表示首次获知的路径，节点位置仅用于排版。此处回放固定种子 42 的离线合成实验，不调用模型。<a href="https://github.com/Accident-Master/FisherLab/blob/main/tools/demo.py">核对生成代码 ↗</a></p>
+ <noscript>请启用 JavaScript 查看逐轮回放。源数据见 <a href="sample.js">sample.js</a>。</noscript>
+</section>
+<section id="lab" class="studio"><div class="wrap block">
+ <div class="kicker">实验室</div>
+ <h2>从网络上的一个点，走进一个人的经历。</h2>
+ <div class="gallery">
+  <div class="steps">
+   <button type="button" data-screen="0" aria-pressed="true"><b>设定实验</b><span>输入政策，选择人口、关系网络与轮次。可全程离线，也能只让部分居民使用模型。</span></button>
+   <button type="button" data-screen="1" aria-pressed="false"><b>观察与访谈</b><span>逐轮查看居民间的传递与回应。进入个人档案，追问选择背后的顾虑，区分私下态度与公开表达。</span></button>
+   <button type="button" data-screen="2" aria-pressed="false"><b>复盘与导出</b><span>核对收件、讨论与行动记录，导出个体时序面板。配置本机 Stata 后，可进一步检查动态估计与置信区间。</span></button>
+  </div>
+  <figure><div class="frame"><img id="screen" src="assets/home.png" width="1800" height="1125" alt="FisherLab 新建实验界面" loading="lazy"></div><figcaption><span id="shot-title">新建实验</span><a id="full" href="assets/home.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption></figure>
+ </div>
+ <p class="fine">界面截图来自另一次使用默认设置的离线实验，首轮触达比例与上方演示不同。</p>
+</div></section>
+<section class="wrap block" id="method">
+ <div class="kicker">研究方法</div>
+ <h2>同一条消息，可以问两个不同的问题。</h2>
+ <div class="methods">
+  <article><small>自然观察 · 交错暴露</small><h3>获知前后，发生了什么？</h3><p>用每位居民首次实际收到政策信息的轮次对齐时间，比较尚未获知或全程未获知的可比居民。网络位置与选择性关注都可能影响获知时点。</p></article>
+  <article><small>随机实验 · 原始分派</small><h3>被分到干预组，带来了什么变化？</h3><p>保留原始随机分组与干预时点，估计分派效应。即使消息跨组传递，也不按事后获知状态重新分组，复盘时需检查污染与干扰。</p></article>
+ </div>
+ <p class="note">研究边界　所有演示均为虚拟社会模拟。不可将模拟结果当作真实调查或现实政策效果。事前检验不显著，也不能证明平行趋势成立。</p>
+</section>
+<section id="start" class="ocean"><div class="wrap start block">
+ <div><div class="kicker">本地运行</div><h2>从第一则通告开始。</h2><p>建议使用 Windows 和 Python 3.10 以上版本。解压后双击 <code>Start-FisherLab.cmd</code>，首次安装依赖需要联网。离线规则模式无需 API Key。</p></div>
+ <div class="download"><a class="primary" href="https://github.com/Accident-Master/FisherLab/archive/refs/heads/main.zip">下载源码 ZIP <span>↓</span></a><a href="https://github.com/Accident-Master/FisherLab#快速开始">阅读安装指南 ↗</a></div>
+</div></section>
+</main>
+<footer class="wrap"><a class="brand" href="#top"><img src="assets/fish.svg" alt="">FisherLab</a><a href="https://github.com/Accident-Master/FisherLab/issues">反馈问题 ↗</a><a href="#top">回到顶部 ↑</a></footer>
+</body></html>
