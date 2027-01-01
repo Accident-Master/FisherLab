@@ -10,38 +10,19 @@
   let seed=452
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 
-  // Equally spaced poses: centre x/y, head pitch, bend, fluke pitch, flipper sweep.
-  // The nose breaks the surface first. The tail completes the stroke on re-entry.
-  const poses=[
-    [354,253, .39,-.42,-.24, .40],
-    [349,272, .02,-.29,-.52, .53],
-    [358,345,-.21, .44, .12, .22],
-    [378,330, .34,-.42, .44, .06],
-    [399,237, .73,-.41,-.12, .24],
-    [362,146, .12, .48, .23, .67],
-    [316,188,-.47, .90, .32, .72],
-    [291,331,-.57, .31,-.41, .31],
-    [305,364,-.05,-.66,-.78, .08],
-    [328,317, .37,-.66,-.11, .24],
-    [341,262, .29, .08, .24, .54],
-    [331,250,-.04, .16,-.12, .41],
-    [339,274,-.09,-.24,-.48, .16],
-    [352,290, .18,-.40,-.03, .30]
-  ]
-  const beat=.72, period=poses.length*beat
-  function pose(t){
-    const frame=t/beat, i=Math.floor(frame), f=frame-i
-    const at=j=>poses[(i+j+poses.length)%poses.length]
-    const a=at(-1),b=at(0),c=at(1),d=at(2)
-    return b.map((v,j)=>v+f*.5*(c[j]-a[j]+f*(2*a[j]-5*v+4*c[j]-d[j]+f*(3*(v-c[j])+d[j]-a[j]))))
-  }
-
+  // One arc, then a long hold. Only time spent in view advances this clock.
+  const leap=4.6, rest=30, period=leap+rest
   const count=100, pivot=45, spine=Array.from({length:count+1},()=>({}))
   function flex(t){
-    const [x,y,pitch,bend,fluke,sweep]=pose(t)
+    const phase=t<leap ? smooth(t/leap) : 0
+    const stroke=sin(tau*phase), lift=sin(PI*phase)**2
+    const x=354+22*stroke, y=270-98*lift+7*stroke
+    const pitch=.26+.36*stroke-.27*lift
+    const bend=-.38+.96*lift-.14*stroke
+    const fluke=-.16+.24*lift-.22*stroke, sweep=.39+.17*lift-.10*stroke
     for(let i=0;i<=count;i++){
       const p=spine[i],u=i/count
-      const angle=pitch+bend*smooth((u-.19)/.78)+.22*u*u*sin(tau*(3*t/period-.89*u))
+      const angle=pitch+bend*smooth((u-.19)/.78)
       p.dx=cos(angle);p.dy=sin(angle)
       // Blunt rostrum, deep chest and a narrow tail stock.
       p.width=8+102*Math.pow(1-(1-u)**6,.55)*(1-smooth((u-.25)/.79)*.94)
@@ -128,37 +109,70 @@
     glow.addColorStop(0,c);glow.addColorStop(1,c.slice(0,7)+'00')
     ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r)
   }
-  function layer({part,fish},t,flow,eye){
+  // Sample a fish's wake along its own lane, in the current pose. This avoids
+  // smearing the whole whale across the canvas or joining opposite ends of a lane.
+  const colors=['#5ef5df','#cafffa','#ffe299']
+  function position(part,f,u,wave){
+    const v=f.lane+.074*sin(wave+u*9)+.041*cos(wave*1.35-u*14)
+    const [x,y]=point(part,u,v)
+    const lift=f.stray ? (part?25:53)*(.5+.5*sin(wave*1.6)) : 0
+    const r=lift+(part?3:6)
+    return [x+r*sin(wave*1.23),y+r*cos(wave),v]
+  }
+  function wake(part,f,u,wave,x,y,d,alpha){
+    const span=Math.min(1-u,f.speed*(.38+.032*d))
+    const behind=k=>position(part,f,u+span*k,wave-span*k*f.drift/f.speed)
+    const [mx,my]=behind(.5),[tx,ty]=behind(1)
+    const dx=tx-x,dy=ty-y
+    if(dx*dx+dy*dy<16)return
+    const color=colors[f.color]
+    ctx.setTransform(scale,0,0,scale,0,0)
+    const glow=ctx.createLinearGradient(x,y,tx,ty)
+    glow.addColorStop(0,color+'d8')
+    glow.addColorStop(.35,color+'62')
+    glow.addColorStop(1,color+'00')
+    ctx.beginPath()
+    ctx.moveTo(x,y)
+    ctx.quadraticCurveTo(2*mx-(x+tx)/2,2*my-(y+ty)/2,tx,ty)
+    ctx.strokeStyle=glow
+    ctx.lineWidth=.48+d*.077
+    ctx.globalAlpha=alpha*.85
+    ctx.stroke()
+    if(d>10){
+      ctx.lineWidth*=3.6
+      ctx.globalAlpha=alpha*.12
+      ctx.stroke()
+    }
+  }
+  function layer({part,fish},flow,eye){
     const bodyLayer=part===0
     for(const f of fish){
-      const clock=t*f.drift, wave=clock+f.phase
+      const wave=flow*f.drift+f.phase
       const u=1-(1-f.u+flow*f.speed)%1
-      const v=f.lane+.074*sin(wave+u*9)+.041*cos(wave*1.35-u*14)
-      const [x,y]=point(part,u,v), [x2,y2]=point(part,u+.002,v)
-      const a=Math.atan2(y2-y,x2-x)+sin(wave*3.2)*.19
-      // Loose fish leave the rim in small eddies and fall back into the shoal.
-      const lift=f.stray ? (bodyLayer?53:25)*(.5+.5*sin(wave*1.6)) : 0
-      const r=lift+(bodyLayer?6:3)
-      const px=x+r*sin(wave*1.23),py=y+r*cos(wave)
+      const [px,py,v]=position(part,f,u,wave)
       if(bodyLayer&&(px-eye[0])**2+(py-eye[1])**2<205)continue
-      const crest=cos(22*u+4*v+flow*2.8+1.8*sin(v*5-t))
-      const gap=sin(10*v+12*u+2*sin(16*u+flow*1.8)-t*.8)
+      const crest=cos(22*u+4*v+flow*2.8+1.8*sin(v*5-flow))
+      const gap=sin(10*v+12*u+2*sin(16*u+flow*1.8)-flow*.8)
       const density=.17+.83*smooth(.57+crest*.41+gap*.36)
       const edge=clamp(Math.min(px,800-px,py,560-py)/25)
       const fade=clamp(Math.min(u,1-u)*(part?16:42))
       const glint=.64+.36*sin(wave*2.7)
       const d=f.size*(bodyLayer?1-.42*smooth((u-.64)/.36):.88)
-      ctx.globalAlpha=clamp(f.alpha*fade*edge*density*(.76+.4*glint))
+      const alpha=clamp(f.alpha*fade*edge*density*(.76+.4*glint))
+      if(!f.spark||d>8)wake(part,f,u,wave,px,py,d,alpha)
+      ctx.globalAlpha=alpha
       if(f.spark){
         const radius=(.75+.102*d)*glint
         ctx.setTransform(scale,0,0,scale,px*scale,py*scale)
-        const color=f.color===2?'#ffe299':f.color?'#cafffa':'#5ef5df'
+        const color=colors[f.color]
         circle(0,0,radius,color)
         if(radius>1.18){
           ctx.globalAlpha*=.16
           circle(0,0,radius*2.2,color)
         }
       }else{
+        const [x2,y2]=position(part,f,u+.002,wave-.002*f.drift/f.speed)
+        const a=Math.atan2(y2-py,x2-px)+sin(wave*3.2)*.09
         const c=cos(a)*scale*d/58,s=sin(a)*scale*d/58
         ctx.setTransform(c,s,-s,c,px*scale,py*scale)
         ctx.drawImage(sprites[f.color],-56,-40)
@@ -186,7 +200,7 @@
 
   function water(t){
     // Wake and spray are fixed to the water, so the animal passes through them.
-    const tide=smooth((t-1.35)/1.1)*smooth((7.2-t)/1.2)
+    const tide=smooth((t-.45)/1.1)*smooth((leap-t)/1.2)
     if(!tide)return
     const sea=ctx.createLinearGradient(0,0,800,0)
     sea.addColorStop(0,'#5efeed00');sea.addColorStop(.46,'#75fff7');sea.addColorStop(.8,'#52efe4');sea.addColorStop(1,'#5efeed00')
@@ -200,10 +214,10 @@
       line(l,sea,k ? .85:1.4)
     }
     ctx.globalAlpha=1
-    for(const [start,cx,strength] of [[1.55,177,.87],[2.22,376,.78],[2.98,616,1],[4.69,131,1],[5.24,320,.8]]){
+    for(const [start,cx,strength] of [[1.25,619,.64],[3.08,355,.43]]){
       const age=t-start
       if(age<0||age>1.95)continue
-      ctx.globalAlpha=(1-age/1.95)**2*smooth(age/.16)
+      ctx.globalAlpha=tide*(1-age/1.95)**2*smooth(age/.16)
       light(cx,390,96*strength,'#6affea64')
       for(let k=0;k<3;k++){
         const r=age*130+22*k
@@ -216,7 +230,7 @@
         const vx=dx*(70+z*155)*strength,vy=(108+340*h)*strength
         const x=cx+dx*44+vx*dt,y=398-dt*(vy-365*dt)
         if(y>398)continue
-        ctx.globalAlpha=clamp((398-y)/22)*clamp(Math.min(x,800-x)/56)*(.46+.54*m)
+        ctx.globalAlpha=tide*clamp((398-y)/22)*clamp(Math.min(x,800-x)/56)*(.46+.54*m)
         const color=z<.16?'#ffe199':'#affff3'
         circle(x,y,.75+1.9*z,color)
         if(z>.66)line([[x,y],[x-vx*.025,y+(vy-730*dt)*.025]],color,.75)
@@ -227,8 +241,10 @@
 
   function draw(time){
     const t=time%period
-    // Advance each lane continuously even when the pose cycle wraps.
-    const flow=time+.32*(1-cos(tau*t/period))+.34*(1-cos(tau*2*t/period))
+    // Integrate a gentle speed-up during the jump without restarting the school.
+    const arc=Math.min(t,leap)
+    const extra=time-t+arc-sin(tau*arc/leap)*leap/tau
+    const flow=.59*time+.27*extra
     flex(t)
     reset()
     ctx.clearRect(0,0,800,560)
@@ -240,7 +256,7 @@
     }
     ctx.globalAlpha=1
     const eye=body(.268,.225)
-    for(const l of layers)layer(l,time,flow,eye)
+    for(const l of layers)layer(l,flow,eye)
     face(eye,flow)
     water(t)
   }
@@ -248,7 +264,7 @@
   // Start on first view. A slower tempo honours reduced motion without requiring a click.
   let visible=false, paused=false, id, last=0, time=0
   function frame(now){
-    if(now-last>=15){
+    if(now-last>=(time%period<leap?15:31)){
       time+=Math.min(85,now-last)/1000*(motion.matches ? .68 : 1)
       last=now
       draw(time)
