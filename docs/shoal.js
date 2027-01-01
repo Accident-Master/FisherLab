@@ -247,10 +247,13 @@
   }
 
   function draw(time){
-    const cycle=time%period, t=leapTime(cycle)
+    // Finish the entire opening breach before returning to the cover pose.
+    const elapsed=Math.max(0,time-leap)
+    const t=time<leap ? time : leapTime(elapsed%period)
     // Integrate a gentle speed-up during the jump without restarting the school.
     const arc=Math.min(t,leap)
-    const extra=Math.floor(time/period)*leap+arc-sin(tau*arc/leap)*leap/tau
+    const cycles=time<leap ? 0 : 1+Math.floor(elapsed/period)
+    const extra=cycles*leap+arc-sin(tau*arc/leap)*leap/tau
     const flow=.59*time+.27*extra
     flex(t)
     reset()
