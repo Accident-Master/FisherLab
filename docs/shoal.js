@@ -12,6 +12,13 @@
 
   // One arc, then a long hold. Only time spent in view advances this clock.
   const leap=4.6, rest=30, period=leap+rest
+  // Ease into the rising pose used on the cover, then resume from that pose.
+  function leapTime(t){
+    const crest=1.72
+    if(t<crest)return crest*smooth(t/crest)
+    if(t<=crest+rest)return crest
+    return crest+(leap-crest)*smooth((t-crest-rest)/(leap-crest))
+  }
   const count=100, pivot=45, spine=Array.from({length:count+1},()=>({}))
   function flex(t){
     const phase=t<leap ? smooth(t/leap) : 0
@@ -240,10 +247,10 @@
   }
 
   function draw(time){
-    const t=time%period
+    const cycle=time%period, t=leapTime(cycle)
     // Integrate a gentle speed-up during the jump without restarting the school.
     const arc=Math.min(t,leap)
-    const extra=time-t+arc-sin(tau*arc/leap)*leap/tau
+    const extra=Math.floor(time/period)*leap+arc-sin(tau*arc/leap)*leap/tau
     const flow=.59*time+.27*extra
     flex(t)
     reset()
