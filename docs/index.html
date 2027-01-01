@@ -10,10 +10,10 @@
 <meta property="og:description" content="回放一场 千人公交月票实验，沿着消息的路径看个体决策与群体变化。">
 <meta property="og:image" content="https://accident-master.github.io/FisherLab/assets/cover.png">
 <link rel="icon" href="assets/fish.svg">
-<link rel="stylesheet" href="style.css?v=breach1">
-<script src="sample.js?v=1000" defer></script>
-<script src="shoal.js?v=breach2" defer></script>
-<script src="site.js?v=1000" defer></script>
+<link rel="stylesheet" href="style.css?v=shoal3">
+<script src="sample.js?v=shoal3" defer></script>
+<script src="shoal.js?v=shoal3" defer></script>
+<script src="site.js?v=shoal3" defer></script>
 </head>
 <body>
 <a class="skip" href="#replay">跳至交互演示</a>
@@ -45,13 +45,18 @@
  <div class="experiment">
   <div class="map">
     <div class="plot-top"><b id="round">第 3 轮</b><span id="phase">官方发布</span></div>
-    <svg id="spread" viewBox="0 0 630 348" aria-label="合成居民首次获知路径，每个节点代表一位居民" role="img"></svg>
-    <div class="legend"><span>直接获知</span><span>经居民获知</span><span>尚未获知</span></div>
-    <div id="route">轻触或悬停圆点，查看消息从哪里来</div>
+    <div class="views" role="group" aria-label="选择观察维度">
+      <button type="button" data-view="service" aria-pressed="true">办理进度</button>
+      <button type="button" data-view="discussion" aria-pressed="false">讨论动态</button>
+      <button type="button" data-view="reach" aria-pressed="false">获知路径</button>
+    </div>
+    <svg id="spread" viewBox="0 0 630 348" aria-label="千人实验回放，每个点代表一位合成居民" role="img"></svg>
+    <div class="legend" id="legend"></div>
+    <div id="route">轻触或悬停圆点，查看居民经历</div>
   </div>
   <div class="readout">
-   <div><small>累计获知</small><strong><span id="total">—</span><em> / 1,000 人</em></strong></div>
-   <dl><div><dt>经居民首次获知</dt><dd id="indirect">0 人</dd></div><div><dt>累计参与讨论</dt><dd id="voices">—</dd></div><div><dt>已完成行动</dt><dd id="completed">—</dd></div></dl>
+   <div><small id="metric">累计申请人数</small><strong><span id="headline">—</span><em> / 1,000 人</em></strong></div>
+   <dl><div id="known-row"><dt>累计获知</dt><dd><span id="total">—</span> 人</dd></div><div id="source-row" hidden><dt>经居民首次获知</dt><dd id="indirect">—</dd></div><div><dt>累计参与讨论</dt><dd id="voices">—</dd></div><div><dt>已办妥月票</dt><dd id="completed">—</dd></div></dl>
    <p id="story" aria-live="polite"></p>
   </div>
   <div class="controls">
@@ -60,7 +65,7 @@
    <button id="reset" type="button">重置</button>
   </div>
  </div>
- <p class="fine">每个点代表一位合成居民。节点按首次获知路径排列，位置不代表地理距离。参与讨论按向其他居民发送政策消息的人数去重，不含向机构咨询。<a href="sample.js">查看回放数据 ↗</a></p>
+ <p class="fine">每个点始终代表同一位合成居民。大点标出本轮办理状态变化、当轮发言或首次获知。切换视图可对照同一轮的三种记录。讨论仅统计向其他居民发送政策消息的人，连线仅表示首次获知路径。<a href="sample.js">查看回放数据 ↗</a></p>
  <section class="witness" aria-label="模拟发言原文节选">
   <div><h3>每月省 4 元，值得办吗？</h3><button id="jump" type="button">回到第 5 轮 ↑</button></div>
   <article><small>第 4 轮 · 徐知夏 · 公开发言</small><p>“月票每月100元，我平时不怎么坐公交，算下来不划算，暂时不办。想办的邻居可以先算算自己每月坐几次，再决定。”</p></article>

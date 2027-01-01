@@ -29,6 +29,27 @@ def test_public_hybrid_timeline():
         0,0,200,652,897,967,991,997,999,999,999,999]
     assert sample["speakers"] == [0,0,96,362,591,697,779,823,855,874,892,901]
     assert sample["completed"] == [0,0,0,75,175,275,375,475,575,675,775,794]
+    states, speakers = {}, set()
+    assert len(sample["activity"]) == 12
+    for r, events in enumerate(sample["activity"], 1):
+        assert set(events) == {"applied","completed","blocked","speaking"}
+        changed = set()
+        for state in ("applied","completed","blocked"):
+            for pid in events[state]:
+                assert timeline[pid] <= r and pid not in changed
+                if state == "applied":
+                    assert states.get(pid) in (None, "blocked")
+                else:
+                    assert states.get(pid) == "applied"
+                states[pid] = state
+                changed.add(pid)
+        assert len(events["speaking"]) == len(set(events["speaking"]))
+        assert all(timeline[pid] <= r for pid in events["speaking"])
+        speakers.update(events["speaking"])
+        assert len(speakers) == sample["speakers"][r-1]
+        assert list(states.values()).count("completed") == sample["completed"][r-1]
+    assert list(states.values()).count("blocked") == 132
+    assert list(states.values()).count("applied") == 14
 
 
 def test_deepseek_reference_limit(monkeypatch):

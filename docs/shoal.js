@@ -88,25 +88,25 @@
     g.translate(56,40)
     const halo=g.createRadialGradient(0,0,0,0,0,39)
     halo.addColorStop(0,c+'95');halo.addColorStop(.38,c+'38');halo.addColorStop(1,c+'00')
-    g.fillStyle=halo;g.scale(1.4,1);g.fillRect(-40,-40,80,80)
-    g.fillStyle=c;g.shadowBlur=7;g.shadowColor=c
+    g.fillStyle=halo;g.scale(1.19,1);g.fillRect(-40,-40,80,80)
+    g.fillStyle=c;g.shadowBlur=5;g.shadowColor=c
     g.fill(new Path2D('M-27 0Q-16 -16 14 -2L29 -10L24 0L29 10L14 2Q-15 16 -27 0'))
     g.fillStyle=i===2?'#fff6c8':'#ddfffb'
     g.fill(new Path2D('M-26 0Q-16 -7 10 -1Q-16 5 -26 0'))
     return img
   })
-  const layers=[[3,11,10],[4,11,10],[2,6,7],[0,33,32],[1,10,13]].map(([part,rows,cols])=>{
-    const fish=[],lanes=[]
-    for(let row=0;row<rows;row++){
-      const lane=(row+.5)*2/rows-1
-      const gold=part===0?(row===13||row===14||row===28):row===1
-      lanes.push({lane,gold,offset:rand()})
-      const speed=(.055+rand()*.047)*(part?2:1)
-      for(let j=0;j<cols;j++)fish.push({lane:lane+(rand()-.5)*1.4/rows,
-        u:(j+rand()*.85)/cols,speed,size:4+rand()**2*14,alpha:.43+rand()*.56,
-        color:gold||rand()<.043?2:rand()<.32?1:0,phase:rand()*tau})
-    }
-    return {part,lanes,fish}
+  // Depth and a moving density field give the school gaps and ragged edges.
+  // Fish remain on their own trajectories as the spine bends beneath them.
+  const layers=[[3,110],[4,110],[2,48],[0,1180],[1,158]].map(([part,count])=>{
+    const fish=Array.from({length:count},()=>{
+      const lane=rand()*2-1, depth=rand(), phase=rand()*tau
+      const stray=rand()<.15
+      return {lane,phase,stray,u:rand(),speed:(.087+rand()*.074)*(part?1.85:1),
+        size:3.8+depth**3*14,alpha:.52+.48*rand(),
+        color:rand()<.13||Math.abs(lane+.18)<.06?2:rand()<.34?1:0,
+        spark:rand()<.39,drift:rand()*.9+.55}
+    })
+    return {part,fish}
   })
   const dust=Array.from({length:148},()=>[rand()*800,rand()*545,rand()*1.28,rand()*tau])
   const foam=Array.from({length:115},()=>[rand()*2-1,rand(),rand(),rand()])
@@ -128,56 +128,60 @@
     glow.addColorStop(0,c);glow.addColorStop(1,c.slice(0,7)+'00')
     ctx.fillStyle=glow;ctx.fillRect(x-r,y-r,2*r,2*r)
   }
-  function layer({part,lanes,fish},t,flow,eye){
-    // Occlusion makes the near flipper readable as it sweeps across the body.
-    const edge=[]
-    for(let i=0;i<=48;i++)edge.push(point(part,i/48,-1))
-    for(let i=48;i>=0;i--)edge.push(point(part,i/48,1))
-    line(edge,part===1?'#b1fff373':'#6afce638',1.15)
-    ctx.fillStyle=part===1?'#073e41da':'#12daca0e';ctx.fill()
-    for(const {lane,gold,offset} of lanes){
-      const trace=[],length=part?24:56
-      for(let j=0;j<=length;j++)trace.push(point(part,j/length,lane))
-      line(trace,gold?'#ffcc6540':'#64fce718',.8)
-      const head=1-(offset+flow*(part ? .31:.19))%1
-      const start=Math.floor(head*length),end=Math.min(length,start+Math.ceil(length*.2))
-      if(end>start){
-        const shine=ctx.createLinearGradient(...trace[start],...trace[end])
-        shine.addColorStop(0,gold?'#ffdc8ebf':'#93fff599')
-        shine.addColorStop(1,'#93fff500')
-        ctx.globalAlpha=clamp(Math.min(head,1-head)*10)
-        line(trace.slice(start,end+1),shine,1.25)
-        ctx.globalAlpha=1
-      }
-    }
+  function layer({part,fish},t,flow,eye){
+    const bodyLayer=part===0
     for(const f of fish){
-      const u=1-(1-f.u+flow*f.speed)%1, v=f.lane+.014*sin(f.phase+t*2)
+      const clock=t*f.drift, wave=clock+f.phase
+      const u=1-(1-f.u+flow*f.speed)%1
+      const v=f.lane+.074*sin(wave+u*9)+.041*cos(wave*1.35-u*14)
       const [x,y]=point(part,u,v), [x2,y2]=point(part,u+.002,v)
-      if(!part&&(x-eye[0])**2+(y-eye[1])**2<240)continue
-      const a=Math.atan2(y2-y,x2-x)+sin(f.phase+t*5)*.09
-      const d=f.size*(.95+.1*sin(f.phase+t*1.4))*(part ? .78:1-.39*smooth((u-.63)/.37))
-      ctx.globalAlpha=f.alpha*clamp(Math.min(u,1-u)*(part?13:35))*(1-.3*sin(7*u+t*1.4)**8)
-      const c=cos(a)*scale*d/60,s=sin(a)*scale*d/60
-      ctx.setTransform(c,s,-s,c,x*scale,y*scale)
-      ctx.drawImage(sprites[f.color],-56,-40)
+      const a=Math.atan2(y2-y,x2-x)+sin(wave*3.2)*.19
+      // Loose fish leave the rim in small eddies and fall back into the shoal.
+      const lift=f.stray ? (bodyLayer?53:25)*(.5+.5*sin(wave*1.6)) : 0
+      const r=lift+(bodyLayer?6:3)
+      const px=x+r*sin(wave*1.23),py=y+r*cos(wave)
+      if(bodyLayer&&(px-eye[0])**2+(py-eye[1])**2<205)continue
+      const crest=cos(22*u+4*v+flow*2.8+1.8*sin(v*5-t))
+      const gap=sin(10*v+12*u+2*sin(16*u+flow*1.8)-t*.8)
+      const density=.17+.83*smooth(.57+crest*.41+gap*.36)
+      const edge=clamp(Math.min(px,800-px,py,560-py)/25)
+      const fade=clamp(Math.min(u,1-u)*(part?16:42))
+      const glint=.64+.36*sin(wave*2.7)
+      const d=f.size*(bodyLayer?1-.42*smooth((u-.64)/.36):.88)
+      ctx.globalAlpha=clamp(f.alpha*fade*edge*density*(.76+.4*glint))
+      if(f.spark){
+        const radius=(.75+.102*d)*glint
+        ctx.setTransform(scale,0,0,scale,px*scale,py*scale)
+        const color=f.color===2?'#ffe299':f.color?'#cafffa':'#5ef5df'
+        circle(0,0,radius,color)
+        if(radius>1.18){
+          ctx.globalAlpha*=.16
+          circle(0,0,radius*2.2,color)
+        }
+      }else{
+        const c=cos(a)*scale*d/58,s=sin(a)*scale*d/58
+        ctx.setTransform(c,s,-s,c,px*scale,py*scale)
+        ctx.drawImage(sprites[f.color],-56,-40)
+      }
     }
     reset()
   }
-  function face([x,y]){
-    // Jaw and throat grooves move with the same local normals as the school.
-    for(let j=0;j<5;j++){
-      const ridge=[]
-      for(let i=0;i<=32;i++){
-        const s=i/32
-        ridge.push(body(.013+j*.012+s*(.232+.033*j),.04+j*.106+(.36+j*.027)*sin(s*1.68)))
-      }
-      line(ridge,j?'#c6fff960':'#ffdf9dbe',j ? .9:1.55)
+
+  function face([x,y],flow){
+    // A handful of gold points trace the jaw without closing the silhouette.
+    for(let j=0;j<22;j++){
+      const u=1-(j/22+flow*.46)%1
+      const [px,py]=body(.018+.225*u,.04+.35*sin(u*1.68))
+      ctx.globalAlpha=(.54+.4*sin(j*5+flow))*sin(u*PI)
+      circle(px,py,1.5,'#ffe495')
     }
-    circle(x,y,12,'#053537')
-    light(x,y,29,'#ffca618a')
-    circle(x,y,5,'#ffe396');circle(x-1.4,y-1.5,2,'#ffffed')
-    ctx.strokeStyle='#ffe19c';ctx.lineWidth=1.3
-    ctx.beginPath();ctx.arc(x,y,11.2,0,tau);ctx.stroke()
+    ctx.globalAlpha=1
+    light(x,y,23,'#ffca618a')
+    circle(x,y,4.6,'#ffe396');circle(x-1.4,y-1.5,2,'#ffffed')
+    for(let j=0;j<11;j++){
+      const a=j*tau/11+flow*.6
+      circle(x+cos(a)*10,y+sin(a)*10,.6+.5*(1+sin(a)),'#ffdc91')
+    }
   }
 
   function water(t){
@@ -229,12 +233,6 @@
     reset()
     ctx.clearRect(0,0,800,560)
     light(spine[39].x,spine[39].y,233,'#159f9429')
-    for(let k=0;k<8;k++){
-      ctx.beginPath()
-      ctx.moveTo(3,390+12*k)
-      ctx.bezierCurveTo(250,350+16*k+40*sin(time*.4+k*.14),520,50-10*k,810,88+k*14+26*sin(time*.6))
-      ctx.strokeStyle='rgba(104,234,220,.075)';ctx.lineWidth=.8;ctx.stroke()
-    }
     for(const [x,y,r,z] of dust){
       const u=(x+time*(10+r*10))%800
       ctx.globalAlpha=(.36+.28*sin(time+z))*clamp(Math.min(u,800-u)/76)
@@ -243,7 +241,7 @@
     ctx.globalAlpha=1
     const eye=body(.268,.225)
     for(const l of layers)layer(l,time,flow,eye)
-    face(eye)
+    face(eye,flow)
     water(t)
   }
 

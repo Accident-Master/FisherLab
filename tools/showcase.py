@@ -14,6 +14,19 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 
 
+def activity(frame, ids, previous):
+    """Only public node numbers, message participation and service transitions."""
+    events = {"applied": [], "completed": [], "blocked": []}
+    for person, number in ids.items():
+        state = frame["states"][person]["service_state"]
+        if previous.get(person, "none") != state:
+            events[state].append(number)
+        previous[person] = state
+    events["speaking"] = sorted({ids[m["sender_id"]] for m in frame["pending_messages"]
+                                if m.get("target_id") != "institution"})
+    return events
+
+
 def check_database(path, experiment, sample):
     sys.path[:0] = [str(ROOT/"studio"), str(ROOT/"engine")]
     from education.fisherlab.queries import reconstruct_frame
@@ -31,9 +44,11 @@ def check_database(path, experiment, sample):
         base = frame(0)
         ids = {p:i for i,p in enumerate(sorted(base["states"]))}
         assert len(ids) == sample["n"] and base["seed"] == sample["seed"]
-        first = []
+        first, previous = [], {}
+        assert len(sample["activity"]) == sample["rounds"]
         for r in range(1, sample["rounds"]+1):
             fr = frame(r)
+            assert activity(fr, ids, previous) == sample["activity"][r-1]
             assert fr["metrics"]["model_n"] == 40
             assert fr["metrics"]["completed_n"] == sample["completed"][r-1]
             for person, info in sorted(fr["social"]["log"]["exposure"].items()):
