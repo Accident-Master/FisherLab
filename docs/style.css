@@ -147,9 +147,9 @@ footer .brand{margin-right:auto}
  .gallery{grid-template-columns:36% 1fr}.steps button[aria-pressed=false] span{display:none}
 }
 @media(max-width:760px){
- #motion{bottom:56px;font-size:11px}
- .hero{padding-top:32px}.edition{margin-top:26px;font-size:10px;gap:6px;letter-spacing:0}
- .shoal{width:108%;margin:-3% -4% -9%}
+ #motion{position:static;align-self:center;font-size:12px;min-height:38px}
+ .hero{padding-top:32px}.edition{margin-top:7px;font-size:10px;gap:6px;letter-spacing:0}
+ .shoal{width:108%;margin:0 -4%}
  .readout em{display:block}.readout dl>div{gap:5px}.readout dl{font-size:11px}
  .controls{display:grid;grid-template-columns:auto 1fr auto;gap:8px}
  .track{grid-column:1/-1;grid-row:2;padding-top:0}
