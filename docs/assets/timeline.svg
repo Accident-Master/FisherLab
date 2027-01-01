@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 388" font-family="Segoe UI,Microsoft YaHei,sans-serif" font-size="17" fill="#456863">
+<title>公交月票模拟的累计获知、讨论与完成行动人数</title>
+<rect width="1040" height="388" rx="20" fill="#f0f7f4"/>
+<text x="40" y="46" fill="#093c39" font-weight="600" font-size="22">公交月票实验 · 逐轮累计人数</text>
+<text x="994" y="46" text-anchor="end">DeepSeek Flash  /  1,000 人  /  均衡混合</text>
+<text x="62" y="326.0" text-anchor="end">0</text><path stroke="#c9dfd9" d="M78 320.0H814"/>
+<text x="62" y="268.0" text-anchor="end">250</text><path stroke="#c9dfd9" d="M78 262.0H814"/>
+<text x="62" y="210.0" text-anchor="end">500</text><path stroke="#c9dfd9" d="M78 204.0H814"/>
+<text x="62" y="152.0" text-anchor="end">750</text><path stroke="#c9dfd9" d="M78 146.0H814"/>
+<text x="62" y="94.0" text-anchor="end">1000</text><path stroke="#c9dfd9" d="M78 88.0H814"/>
+<text x="78" y="354" text-anchor="middle">1</text>
+<text x="144" y="354" text-anchor="middle">2</text>
+<text x="210" y="354" text-anchor="middle">3</text>
+<text x="276" y="354" text-anchor="middle">4</text>
+<text x="342" y="354" text-anchor="middle">5</text>
+<text x="408" y="354" text-anchor="middle">6</text>
+<text x="474" y="354" text-anchor="middle">7</text>
+<text x="540" y="354" text-anchor="middle">8</text>
+<text x="606" y="354" text-anchor="middle">9</text>
+<text x="672" y="354" text-anchor="middle">10</text>
+<text x="738" y="354" text-anchor="middle">11</text>
+<text x="804" y="354" text-anchor="middle">12</text>
+<path d="M210 112V320" stroke="#78978c" stroke-dasharray="4 4"/><text x="210" y="98" text-anchor="middle">官方发布</text><text x="831" y="354">轮次</text>
+<polyline points="78,320.0 144,320.0 210,273.6 276,168.736 342,111.89599999999999 408,95.65599999999998 474,90.088 540,88.696 606,88.232 672,88.232 738,88.232 804,88.232" stroke="#037d6b" fill="none" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="78" cy="320.0" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="144" cy="320.0" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="210" cy="273.6" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="276" cy="168.736" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="342" cy="111.89599999999999" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="408" cy="95.65599999999998" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="474" cy="90.088" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="540" cy="88.696" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="606" cy="88.232" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="672" cy="88.232" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="738" cy="88.232" r="4.2" fill="#037d6b" stroke="white"/>
+<circle cx="804" cy="88.232" r="4.2" fill="#037d6b" stroke="white"/>
+<path d="M810 88.232L843 86" stroke="#037d6b"/><text x="852" y="92" fill="#037d6b" font-weight="600" font-size="20">获知   999 人</text>
+<polyline points="78,320.0 144,320.0 210,297.728 276,236.016 342,182.888 408,158.296 474,139.272 540,129.064 606,121.63999999999999 672,117.232 738,113.05599999999998 804,110.96799999999999" stroke="#455894" fill="none" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="78" cy="320.0" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="144" cy="320.0" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="210" cy="297.728" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="276" cy="236.016" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="342" cy="182.888" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="408" cy="158.296" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="474" cy="139.272" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="540" cy="129.064" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="606" cy="121.63999999999999" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="672" cy="117.232" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="738" cy="113.05599999999998" r="4.2" fill="#455894" stroke="white"/>
+<circle cx="804" cy="110.96799999999999" r="4.2" fill="#455894" stroke="white"/>
+<path d="M810 110.96799999999999L843 118" stroke="#455894"/><text x="852" y="124" fill="#455894" font-weight="600" font-size="20">讨论   901 人</text>
+<polyline points="78,320.0 144,320.0 210,320.0 276,302.6 342,279.4 408,256.2 474,233.0 540,209.8 606,186.6 672,163.4 738,140.2 804,135.792" stroke="#a65210" fill="none" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="78" cy="320.0" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="144" cy="320.0" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="210" cy="320.0" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="276" cy="302.6" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="342" cy="279.4" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="408" cy="256.2" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="474" cy="233.0" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="540" cy="209.8" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="606" cy="186.6" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="672" cy="163.4" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="738" cy="140.2" r="4.2" fill="#a65210" stroke="white"/>
+<circle cx="804" cy="135.792" r="4.2" fill="#a65210" stroke="white"/>
+<path d="M810 135.792L843 150" stroke="#a65210"/><text x="852" y="156" fill="#a65210" font-weight="600" font-size="20">行动   794 人</text>
+</svg>

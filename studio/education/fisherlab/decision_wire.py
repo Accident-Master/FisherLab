@@ -15,6 +15,7 @@ FORMAT = (
     "reply须引来信且to填其发送者，relay须引来信。silent沉默时to和text均为空串，via为[]，signal和relation均为0。"
 )
 LIFE = (
+    "via始终为数组，最多引用3个来信序号，来信较多时只选最相关的，未引用填[]。"
     "D类只限无关日常，text和reason不得涉及通告、政策、补贴、办理、申请、资格或政策内容。"
     "D发言to填contacts中的ID，via填[0]代表环境或daily来信序号数组。D的service固定none。"
 )

@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#062f31">
 <title>FisherLab · 计算社会科学与政策仿真实验室</title>
-<meta name="description" content="在本地创建一座虚拟城市，追踪通告的传播，访谈合成居民，复盘个体面板与事件研究。可直接回放 60 人离线实验。">
+<meta name="description" content="在本地创建一座虚拟城市，追踪通告的传播，访谈合成居民，复盘个体面板与事件研究。可直接回放 1,000 人、12 轮 DeepSeek 均衡混合实验。">
 <meta property="og:title" content="FisherLab · 一条政策，如何穿过一座城市？">
-<meta property="og:description" content="回放一场 60 人的合成实验，沿着消息的路径看个体决策与群体变化。">
+<meta property="og:description" content="回放一场 千人公交月票实验，沿着消息的路径看个体决策与群体变化。">
 <meta property="og:image" content="https://accident-master.github.io/FisherLab/assets/cover.png">
 <link rel="icon" href="assets/fish.svg">
-<link rel="stylesheet" href="style.css">
-<script src="sample.js" defer></script>
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="style.css?v=1000">
+<script src="sample.js?v=1000" defer></script>
+<script src="shoal.js?v=1000" defer></script>
+<script src="site.js?v=1000" defer></script>
 </head>
 <body>
 <a class="skip" href="#replay">跳至交互演示</a>
@@ -26,53 +27,67 @@
 <main id="top">
 <section class="ocean">
  <div class="wrap hero">
-  <img class="shoal" src="assets/shoal.svg" alt="由许多青色与金色小鱼汇聚成一条大鱼" width="760" height="560">
+  <canvas class="shoal" id="shoal" width="800" height="560" role="img" aria-label="青金色小鱼沿光流汇成一条大鱼"></canvas>
+  <button id="motion" type="button" aria-controls="shoal">暂停鱼群动画</button>
   <div class="intro">
    <p class="overline">计算社会科学与政策仿真实验室</p>
    <h1>FisherLab</h1>
    <h2>一条政策，如何穿过一座城市？</h2>
    <p class="lead">发布一则通告，观察虚拟居民怎样获知、讨论与行动。<br class="desktop">沿着每一次收件，回到群体变化背后的个人选择。</p>
-   <div class="actions"><a class="primary" href="#replay">回放示例实验 <span>↓</span></a><a href="#start">在本地运行 <span>→</span></a></div>
+   <div class="actions"><a class="primary" href="#replay">回放千人实验 <span>↓</span></a><a href="#start">在本地运行 <span>→</span></a></div>
   </div>
-  <p class="edition">V3.4 <i></i> 离线规则可独立运行 <i></i> 模型接入可选</p>
+  <p class="edition">V3.4 <i></i> 1,000 位合成居民 <i></i> 12 轮 <i></i> DeepSeek Flash</p>
  </div>
 </section>
 <section id="replay" class="wrap block">
- <div class="kicker">传播演示</div>
- <div class="row"><h2>一张月票，六十位居民。</h2><p>某市推出每月 100 元的公交月票，不限次数，自愿办理。第 3 轮，官方通告送达 12 人。接下来，谁会把消息告诉谁？</p></div>
+ <div class="kicker">DeepSeek Flash · 均衡混合</div>
+ <div class="row"><h2>一张月票，<span class="keep">一千位居民。</span></h2><p>每月 100 元，市内公交不限次，自愿办理。第 3 轮，官方通告送到首批居民手里。有人算起通勤的账，也有人把消息转给熟人。到第 12 轮，还有谁没听说？</p></div>
  <div class="experiment">
   <div class="map">
     <div class="plot-top"><b id="round">第 3 轮</b><span id="phase">官方发布</span></div>
     <svg id="spread" viewBox="0 0 630 348" aria-label="合成居民首次获知路径，每个节点代表一位居民" role="img"></svg>
     <div class="legend"><span>直接获知</span><span>经居民获知</span><span>尚未获知</span></div>
+    <div id="route">轻触或悬停圆点，查看消息从哪里来</div>
   </div>
   <div class="readout">
-   <div><small>累计获知</small><strong><span id="total">12</span><em> / 60 人</em></strong></div>
-   <dl><div><dt>经居民首次获知</dt><dd id="indirect">0 人</dd></div><div><dt>累计参与讨论</dt><dd id="voices">6 人</dd></div></dl>
+   <div><small>累计获知</small><strong><span id="total">—</span><em> / 1,000 人</em></strong></div>
+   <dl><div><dt>经居民首次获知</dt><dd id="indirect">0 人</dd></div><div><dt>累计参与讨论</dt><dd id="voices">—</dd></div><div><dt>已完成行动</dt><dd id="completed">—</dd></div></dl>
    <p id="story" aria-live="polite"></p>
   </div>
   <div class="controls">
    <button id="play" type="button">播放</button>
-   <div class="track"><input type="range" id="time" min="1" max="8" step="1" value="3" aria-label="切换实验轮次"><div id="ticks"></div></div>
+   <div class="track"><input type="range" id="time" min="1" max="12" step="1" value="3" aria-label="切换实验轮次"><div id="ticks"></div></div>
    <button id="reset" type="button">重置</button>
   </div>
  </div>
- <p class="fine">拖动时间轴，或点击轮次。连线只表示首次获知的路径，节点位置仅用于排版。此处回放固定种子 42 的离线合成实验，不调用模型。<a href="https://github.com/Accident-Master/FisherLab/blob/main/tools/demo.py">核对生成代码 ↗</a></p>
+ <p class="fine">每个点代表一位合成居民。节点按首次获知路径排列，位置不代表地理距离。参与讨论按向其他居民发送政策消息的人数去重，不含向机构咨询。<a href="sample.js">查看回放数据 ↗</a></p>
+ <section class="witness" aria-label="模拟发言原文节选">
+  <div><h3>每月省 4 元，值得办吗？</h3><button id="jump" type="button">回到第 5 轮 ↑</button></div>
+  <article><small>第 4 轮 · 徐知夏 · 公开发言</small><p>“月票每月100元，我平时不怎么坐公交，算下来不划算，暂时不办。想办的邻居可以先算算自己每月坐几次，再决定。”</p></article>
+  <article><small>第 5 轮 · 郑凯文 · 回复徐知夏</small><p>“我算了下，每月坐52次，原支出104元，月票100元，省得不多。手续要是麻烦，我也先观望。”</p></article>
+  <p class="result">以上为合成居民的模拟发言原文。第 5 轮已有 897 人获知，175 人完成行动。到第 12 轮，这两个数字分别是 999 和 794。仅看消息覆盖率，会错过这段从知晓到行动的距离。办理容量也会影响完成时间。</p>
+ </section>
  <noscript>请启用 JavaScript 查看逐轮回放。源数据见 <a href="sample.js">sample.js</a>。</noscript>
 </section>
 <section id="lab" class="studio"><div class="wrap block">
  <div class="kicker">实验室</div>
- <h2>从网络上的一个点，走进一个人的经历。</h2>
+ <h2>沿着消息，回到具体的人。</h2>
  <div class="gallery">
   <div class="steps">
-   <button type="button" data-screen="0" aria-pressed="true"><b>设定实验</b><span>输入政策，选择人口、关系网络与轮次。可全程离线，也能只让部分居民使用模型。</span></button>
-   <button type="button" data-screen="1" aria-pressed="false"><b>观察与访谈</b><span>逐轮查看居民间的传递与回应。进入个人档案，追问选择背后的顾虑，区分私下态度与公开表达。</span></button>
-   <button type="button" data-screen="2" aria-pressed="false"><b>复盘与导出</b><span>核对收件、讨论与行动记录，导出个体时序面板。配置本机 Stata 后，可进一步检查动态估计与置信区间。</span></button>
+   <button type="button" data-screen="0" aria-pressed="true"><b>设定一个社会</b><span>用合成人口建立社群网络。每轮为 DeepSeek 分配 40 个决策席位，其余 960 人按规则演化。核心、动态、轮换席位按 5 ∶ 3 ∶ 2 分配。</span></button>
+   <button type="button" data-screen="1" aria-pressed="false"><b>追踪传播路径</b><span>回到任一轮，查看居民说了什么、消息发给谁。发言不保证送达，获知也不代表赞成或购买。</span></button>
+   <button type="button" data-screen="2" aria-pressed="false"><b>走进个人经历</b><span>从分歧、沉默与行动中挑选访谈对象。快照访谈保留当时的信息边界，实时访谈会留下研究者干预记录。</span></button>
+   <button type="button" data-screen="3" aria-pressed="false"><b>核对结果并导出</b><span>对照逐轮触达、发言与行动，导出个体时序面板。配置本机 Stata 后，可继续做事件研究、诊断和报告导出。</span></button>
   </div>
-  <figure><div class="frame"><img id="screen" src="assets/home.png" width="1800" height="1125" alt="FisherLab 新建实验界面" loading="lazy"></div><figcaption><span id="shot-title">新建实验</span><a id="full" href="assets/home.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption></figure>
+  <figure><div class="frame"><a href="assets/home.png" id="zoom" target="_blank" rel="noopener"><img id="screen" src="assets/home.png" width="1800" height="1125" alt="千人实验配置示例" loading="lazy"></a></div><figcaption><span id="shot-title">千人实验配置示例</span><a id="full" href="assets/home.png" target="_blank" rel="noopener">查看原图 ↗</a></figcaption></figure>
  </div>
- <p class="fine">界面截图来自另一次使用默认设置的离线实验，首轮触达比例与上方演示不同。</p>
+ <p class="fine">配置页按实验参数重现，推演、访谈选样和复盘截图取自同一次模拟。网页回放使用已导出的数据，浏览不会调用模型。</p>
 </div></section>
+<aside class="ocean fisher">
+ <blockquote class="wrap"><p>每一个实验的存在，都只是为了给事实一个推翻零假设的机会。</p>
+ <p lang="en">Every experiment may be said to exist only in order to give the facts a chance of disproving the null hypothesis.</p>
+ <cite>——费希尔：《实验设计》<span lang="en">Fisher, R. A. The Design of Experiments.</span></cite></blockquote>
+</aside>
 <section class="wrap block" id="method">
  <div class="kicker">研究方法</div>
  <h2>同一条消息，可以问两个不同的问题。</h2>

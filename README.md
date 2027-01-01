@@ -1,32 +1,75 @@
 [![FisherLab · 一条政策，如何穿过一座城市？](docs/assets/cover.png)](https://accident-master.github.io/FisherLab/)
 
 <p align="center">
-  <a href="https://accident-master.github.io/FisherLab/"><b>项目主页</b></a>　·　
-  <a href="https://accident-master.github.io/FisherLab/#replay"><b>交互实验</b></a>　·　
-  <a href="#快速开始"><b>快速开始</b></a>　·　
-  <a href="https://github.com/Accident-Master/FisherLab/archive/refs/heads/main.zip"><b>下载源码</b></a>
+  <a href="https://accident-master.github.io/FisherLab/#replay"><b>回放千人实验</b></a>　 · 　
+  <a href="https://accident-master.github.io/FisherLab/#lab">界面导览</a>　 · 　
+  <a href="#快速开始">快速开始</a>　 · 　
+  <a href="https://github.com/Accident-Master/FisherLab/archive/refs/heads/main.zip">下载源码</a>　 · 　
+  <a href="https://github.com/Accident-Master/FisherLab/issues">反馈问题</a>
 </p>
 
 ## FisherLab 3.4
 
-FisherLab 是一个在本机运行的计算社会科学实验室。你可以创建虚拟社区、发布政策通告，沿着逐轮收件记录观察谁先获知、谁参与讨论、谁最终采取行动。
+FisherLab 是在本机运行的计算社会科学实验室。你可以创建一座虚拟城市，发布官方通告，观察信息如何在人际网络里传播。沿着每条消息，能看到一个人何时获知、向谁提问、是否行动，也能回到当时的情境做访谈。
 
-**试一个问题**　公交月票每月 100 元，不限次数，自愿办理。如果最初只有 12 位居民收到通告，消息会在熟人之间传多远？
+**离线即可开始。** 规则模拟无需密钥。线上演示只回放已有结果，完整实验在本机运行。需要模型参与时，可选择 DeepSeek、千问、GLM 或兼容接口。
 
-[回放 60 人、8 轮的实验 →](https://accident-master.github.io/FisherLab/#replay)　实验使用离线规则、透明合成人口和固定种子 42。网页只播放本仓库生成的汇总数据与虚拟节点路径，无需账号或 API Key。
+## 每月省 4 元，值得办一张月票吗？
 
-![社会推演界面，展示虚拟居民的关系网络和逐轮动态](docs/assets/network.png)
+在这次模拟里，市内公交月票每月 100 元，不限次数，自愿办理。第 3 轮，官方通告直接送到 200 位居民手中。接下来的两轮里，出现了这样一段对话。
 
-*界面截图使用应用默认配置，与网页回放的首轮触达比例不同。所有人物和结果均为模拟。*
+> **徐知夏 · 第 4 轮 · 公开发言**
+>
+> 月票每月100元，我平时不怎么坐公交，算下来不划算，暂时不办。想办的邻居可以先算算自己每月坐几次，再决定。
 
-### 实验工作流
+> **郑凯文 · 第 5 轮 · 回复徐知夏**
+>
+> 我算了下，每月坐52次，原支出104元，月票100元，省得不多。手续要是麻烦，我也先观望。
 
-| 环节 | 可以做什么 |
+[![第 5 轮社区传播网络及郑凯文的模拟回复，897 人获知，175 人已行动](docs/assets/network.png)](https://accident-master.github.io/FisherLab/#replay)
+
+*应用实拍 · 第 5 轮，左侧展开一个社区，右侧按郑凯文筛选。两条发言均为合成居民的模型输出原文。*
+
+第 5 轮，**897 人获知，175 人完成行动**。第 9 轮起，获知人数停在 999 人，完成行动的人数仍从 575 增至 794。消息已经传到，并不意味着居民会马上办理。办理容量也会影响完成时间。
+
+[![模拟结果，至第 12 轮累计 999 人获知、901 人参与讨论、794 人完成行动](docs/assets/timeline.svg)](https://accident-master.github.io/FisherLab/#replay)
+
+[拖动时间轴，追踪 1,000 位居民的首次获知路径](https://accident-master.github.io/FisherLab/#replay)　·　[查看回放数据](docs/sample.js)　·　[核对图表代码](tools/showcase.py)
+
+<details>
+<summary><b>实验参数、运行记录与解释边界</b></summary>
+
+| 项目 | 本次运行 |
 | --- | --- |
-| 建立社会 | 设置人口、网络、传播条件与通告轮次。选择离线规则、混合模式或全员模型决策。 |
-| 观察传播 | 逐轮核对直接触达、居民转述、公开发言与定向回复。保留沉默、拒答和传播失败。 |
-| 回到个人 | 在特定轮次查看居民的经历、可见收件与态度，开展快照访谈。实时访谈会记录为研究者干预。 |
-| 研究复盘 | 查看逐轮变化、分组差异，导出个人时序面板。接入本机 Stata 后可进行事件研究、置换诊断与报告导出。 |
+| 人口与网络 | 透明合成基线，1,000 人，8 个社区，种子 42，自然观察，12 轮 |
+| 政策时点 | 第 1、2 轮为发布前，第 3 轮直接触达 20%，随后按实际收件记录首次获知 |
+| 均衡混合 | 每轮 40 个 DeepSeek Flash 决策席位，核心、动态、轮换配额为 50%、30%、20%。其余 960 人按规则演化 |
+| 运行回执 | 480 个模型决策全部通过校验，未使用规则补齐。共 504 次请求，其中 24 次输出校验失败。第 8 轮补充了最多引用 3 条来信的提示，断点续跑并保留此前已验证决策 |
+| 用量 | 523,294 输入、39,632 输出 token。应用估算约 ¥1.02，以服务商账单为准，重跑费用可能不同 |
+| 统计口径 | 200 人直接获知，799 人经其他居民首次获知。讨论人数按向居民发送政策消息的人去重，不含仅向机构咨询。完成行动按每轮状态统计 |
+
+这一次模拟不能代表现实居民的态度或政策效果。种子可固定人口与部分随机过程，在线模型重跑可能给出不同答案。公开数据只保留回放需要的编号、路径和逐轮统计。私有实验库、凭证和个人记忆不随仓库发布。
+
+</details>
+
+## 从实验设计到研究复盘
+
+| 在实验室里 | 可以回答的问题 |
+| --- | --- |
+| **建立社会** | 换一种人口结构、网络或首轮触达比例，传播会怎样变化？支持规则、均衡混合及全员模型决策。 |
+| **观察传播** | 谁先听说，消息从哪里来？按轮截取网络，区分公开发言、定向回复、实际收件和沉默。 |
+| **问卷与访谈** | 同样听到通告，居民为什么做出不同选择？可按当时可见信息做快照访谈，实时访谈记录为研究者干预。 |
+| **分析与导出** | 获知、讨论、行动是否同步？导出个人时序面板，按需接入本机 Stata，检查动态估计和不确定性。 |
+
+| 设置千人实验 | 选择访谈对象 | 核对传播与逐轮指标 |
+| :---: | :---: | :---: |
+| [![按案例参数重现的配置页](docs/assets/home.png)](docs/assets/home.png) | [![第 12 轮访谈候选](docs/assets/people.png)](docs/assets/people.png) | [![第 12 轮复盘](docs/assets/review.png)](docs/assets/review.png) |
+
+> 每一个实验的存在，都只是为了给事实一个推翻零假设的机会。
+>
+> *Every experiment may be said to exist only in order to give the facts a chance of disproving the null hypothesis.*
+>
+> ——费希尔：《实验设计》　Fisher, R. A. *The Design of Experiments.*
 
 ## 快速开始
 
@@ -71,11 +114,12 @@ python -m venv .venv
 
 ```powershell
 .\.venv\Scripts\python.exe tools/demo.py
+.\.venv\Scripts\python.exe tools/showcase.py
 .\.venv\Scripts\python.exe -m pip install pytest jsonschema
 .\.venv\Scripts\python.exe -m pytest -q engine/tests -rs
 ```
 
-`tools/demo.py` 使用临时数据库生成演示。加上 `--write` 可刷新 `docs/sample.js`。测试会逐项比较演示数据。依赖历史人物库和私有检索语料的可选测试在资源缺失时跳过，使用 `-rs` 查看原因。
+`tools/demo.py` 使用临时数据库生成演示。加上 `--write` 仅刷新 `tools/offline-sample.js`，不会覆盖官网案例。`tools/showcase.py` 离线校验公开图表，加上 `--draw` 可以重新生成图表。仅持有原实验库时才可使用 `--database` 只读核对原始回放。依赖历史人物库和私有检索语料的可选测试在资源缺失时跳过，使用 `-rs` 查看原因。
 
 | 路径 | 内容 |
 | --- | --- |

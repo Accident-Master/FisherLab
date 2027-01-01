@@ -132,7 +132,7 @@ def metered(
             from .social import repair_prompt, routing_hint
 
             if short:
-                repair_hint = routing_hint(proposal, repair_hint, compact=True) or (repair_hint[:170] or "JSON格式不正确") + "。按规定9个键重新选择，move须完整照抄菜单值，via只用本话题序号。"
+                repair_hint = routing_hint(proposal, repair_hint, compact=True) or (repair_hint[:170] or "JSON格式不正确") + "。只输出原9个键，move完整照抄菜单值。via是数组，只选本话题最相关的0到3个序号，严禁列出4个及以上。"
             else:
                 repair_hint = repair_prompt(proposal, repair_hint or "JSON结构无效")
         reserve_size = size + (
