@@ -11,10 +11,9 @@
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 
   // One arc, then a long hold. Only time spent in view advances this clock.
-  const leap=4.6, rest=30, period=leap+rest
+  const leap=4.6, crest=1.72, rest=30, period=leap+rest
   // Ease into the rising pose used on the cover, then resume from that pose.
   function leapTime(t){
-    const crest=1.72
     if(t<crest)return crest*smooth(t/crest)
     if(t<=crest+rest)return crest
     return crest+(leap-crest)*smooth((t-crest-rest)/(leap-crest))
@@ -23,10 +22,12 @@
   function flex(t){
     const phase=t<leap ? smooth(t/leap) : 0
     const stroke=sin(tau*phase), lift=sin(PI*phase)**2
-    const x=354+22*stroke, y=270-98*lift+7*stroke
-    const pitch=.26+.36*stroke-.27*lift
-    const bend=-.38+.96*lift-.14*stroke
-    const fluke=-.16+.24*lift-.22*stroke, sweep=.39+.17*lift-.10*stroke
+    // The head leads the launch, then the flukes follow as the head turns down.
+    const landing=Math.min(0,stroke)**2
+    const x=354+42*stroke, y=270-119*lift+36*stroke**2+24*landing
+    const pitch=.26+.69*stroke-.33*lift
+    const bend=-.38+.95*lift-.49*stroke
+    const fluke=-.16+.27*lift-.34*stroke, sweep=.39+.17*lift-.19*stroke
     for(let i=0;i<=count;i++){
       const p=spine[i],u=i/count
       const angle=pitch+bend*smooth((u-.19)/.78)
@@ -221,7 +222,7 @@
       line(l,sea,k ? .85:1.4)
     }
     ctx.globalAlpha=1
-    for(const [start,cx,strength] of [[1.25,619,.64],[3.08,355,.43]]){
+    for(const [start,cx,strength] of [[1.22,638,.93],[2.94,146,.91]]){
       const age=t-start
       if(age<0||age>1.95)continue
       ctx.globalAlpha=tide*(1-age/1.95)**2*smooth(age/.16)
@@ -274,7 +275,8 @@
   // Start on first view. A slower tempo honours reduced motion without requiring a click.
   let visible=false, paused=false, id, last=0, time=0
   function frame(now){
-    if(now-last>=(time%period<leap?15:31)){
+    const moving=time<leap||leapTime((time-leap)%period)!==crest
+    if(now-last>=(moving?15:31)){
       time+=Math.min(85,now-last)/1000*(motion.matches ? .68 : 1)
       last=now
       draw(time)
