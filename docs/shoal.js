@@ -10,79 +10,90 @@
   let seed=452
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 
-  // Pivot x, nose y, head and tail angles, fluke and fin offsets.
-  // The tail finishes its kick while the nose hangs near the top of the arc.
-  // Repeating the endpoints of a cubic B-spline eases velocity and acceleration
-  // to zero on both sides of the hold, without stopping at intermediate poses.
-  const poses=[
-    [380,  85,  0.66,  0.49, -0.29,  0.40],
-    [372, 138,  0.42,  0.18, -0.37,  0.34],
-    [350, 339, -0.08, -0.19, -0.41,  0.19],
-    [348, 469, -0.25,  0.13,  0.27,  0.11],
-    [360, 249,  0.51, -0.17, -0.46,  0.18],
-    [382,  69,  0.96, -0.05, -0.39,  0.34],
-    [381,  51,  0.78, -0.04, -0.25,  0.50],
-    [391,  55,  0.67,  0.12, -0.12,  0.60],
-    [370,  83,  0.33,  0.35,  0.14,  0.63],
-    [343, 182, -0.14,  0.52,  0.41,  0.55],
-    [319, 337, -0.59,  0.27,  0.17,  0.34],
-    [283, 488, -0.75, -0.35, -0.23,  0.16],
-    [301, 491, -0.52, -0.89, -0.67,  0.05],
-    [345, 360, -0.04, -0.76, -0.43,  0.20],
-    [365, 193,  0.39, -0.04,  0.10,  0.35],
-    [378, 102,  0.63,  0.37, -0.08,  0.47],
-    [380,  85,  0.66,  0.49, -0.29,  0.40]
+  // Follow the chest through the arc. Columns: x, y, pitch, stroke, scale, yaw.
+  // Keep the camera moving forward over the crest, then bank into the recovery.
+  const path=[
+    [318, 179,  0.660,  0.000,  1.000,  0.000],
+    [359, 211,  0.490, -0.120,  0.940,  0.290],
+    [402, 288,  0.060, -0.330,  0.835,  0.560],
+    [428, 358, -0.180, -0.220,  0.775,  0.630],
+    [402, 421, -0.030,  0.400,  0.790,  0.630],
+    [366, 358,  0.550, -0.660,  0.850,  0.510],
+    [341, 211,  0.940, -0.890,  0.930,  0.360],
+    [318, 164,  0.830, -0.480,  0.970,  0.250],
+    [291, 140,  0.600, -0.230,  1.000,  0.130],
+    [255, 147,  0.290,  0.060,  1.010,  0.000],
+    [237, 205, -0.100,  0.280,  1.000,  0.040],
+    [209, 304, -0.480,  0.420,  0.990,  0.240],
+    [192, 402, -0.620,  0.300,  0.970,  0.420],
+    [207, 429, -0.330, -0.180,  0.940,  0.570],
+    [248, 400,  0.070, -0.580,  0.930,  0.620],
+    [281, 337,  0.390, -0.220,  0.930,  0.550],
+    [304, 258,  0.610,  0.120,  0.960,  0.370],
+    [315, 201,  0.690, -0.030,  0.990,  0.170],
+    [318, 179,  0.660,  0.000,  1.000,  0.000]
   ]
-  const beat=.32
-  const leap=(poses.length+1)*beat, rest=30, period=leap+rest
-  const count=100, pivot=45, spine=Array.from({length:count+1},()=>({}))
-  function flex(t){
+  const beat=.4, flukeDelay=.64, leap=(path.length+1)*beat+flukeDelay, rest=30, period=leap+rest
+  const count=100, spine=Array.from({length:count+1},()=>({}))
+  // Clamped cubic spline with a smooth departure and arrival at the held pose.
+  function track(t,j){
     const k=t/beat-1, i=Math.floor(k), f=k-i, g=1-f
-    const at=j=>poses[Math.max(0,Math.min(poses.length-1,i+j))]
-    const p0=at(-1), p1=at(0), p2=at(1), p3=at(2)
-    const [x,nose,pitch,tailPitch,fluke,sweep]=p1.map((v,j)=>
-      (g**3*p0[j]+(4-6*f*f+3*f**3)*v+(4-6*g*g+3*g**3)*p2[j]+f**3*p3[j])/6)
+    const at=n=>path[Math.max(0,Math.min(path.length-1,i+n))][j]
+    return (g**3*at(-1)+(4-6*f*f+3*f**3)*at(0)+(4-6*g*g+3*g**3)*at(1)+f**3*at(2))/6
+  }
+  function flex(t){
+    const x=track(t,0), y=track(t,1), pitch=track(t,2)
+    const size=track(t,4), yaw=track(t,5), side=cos(yaw)
+    // A stiff forebody and a travelling stroke down the flexible tail stock.
     for(let i=0;i<=count;i++){
       const u=i/count, p=spine[i]
-      const angle=pitch+(tailPitch-pitch)*smooth((u-.19)/.78)
-      p.dx=cos(angle);p.dy=sin(angle)
-      // Blunt rostrum, deep chest and a narrow tail stock.
-      p.width=8+102*Math.pow(1-(1-u)**6,.55)*(1-smooth((u-.25)/.79)*.94)
+      const lag=smooth((u-.26)/.74)
+      const drive=track(t-.45*lag,3)
+      const angle=pitch+.75*(track(t-.52*lag,2)-pitch)
+        -.17*smooth((u-.19)/.78)+drive*lag
+      p.dx=side*cos(angle);p.dy=sin(angle)
+      p.nx=-side*sin(angle);p.ny=cos(angle)
+      p.width=size*(8+102*Math.pow(1-(1-u)**6,.55)*(1-smooth((u-.25)/.79)*.94))
+      if(i===0){p.x=0;p.y=0;continue}
+      const prev=spine[i-1]
+      p.x=prev.x+2.55*size*(p.dx+prev.dx)
+      p.y=prev.y+2.55*size*(p.dy+prev.dy)
     }
-    // Anchor the nose vertically and the centre of mass horizontally.
-    spine[0].x=0;spine[0].y=nose
-    for(let i=1;i<=count;i++){
-      const p=spine[i],prev=spine[i-1]
-      p.x=prev.x+2.55*(p.dx+prev.dx)
-      p.y=prev.y+2.55*(p.dy+prev.dy)
-    }
-    const offset=x-spine[pivot].x
-    for(const p of spine)p.x+=offset
+    const ox=x-spine[30].x, oy=y-spine[30].y
+    for(const p of spine){p.x+=ox;p.y+=oy}
     const tail=spine[count], shoulder=spine[36]
-    const a=Math.atan2(tail.dy,tail.dx)+fluke*.65
-    const b=Math.atan2(shoulder.dy,shoulder.dx)+sweep
-    tail.fx=cos(a);tail.fy=sin(a)
-    shoulder.fx=cos(b);shoulder.fy=sin(b)
+    const a=Math.atan2(tail.dy,tail.ny)-.19+.57*(track(t-flukeDelay,3)-track(t-.35,3))
+    const b=Math.atan2(shoulder.dy,shoulder.ny)+.4+.27*sin(yaw)+.32*(track(t-.38,2)-pitch)
+    tail.fx=size*side*cos(a);tail.fy=size*sin(a)
+    // Rotate the flukes as the animal banks. Their tips lag the joint.
+    const bank=1.03*yaw-.24*track(t-.32,3)
+    tail.sx=size*(-side*sin(a)*cos(bank)+sin(yaw)*sin(bank))
+    tail.sy=size*cos(a)*cos(bank)
+    tail.curl=24*(track(t-.45,3)-track(t-flukeDelay,3))
+    shoulder.fx=size*side*cos(b);shoulder.fy=size*sin(b)
+    shoulder.size=size
+    shoulder.reach=1-.28*sin(yaw)
+    shoulder.fan=1+.46*sin(yaw)
   }
   function body(u,v){
     const k=clamp(u)*count,i=Math.min(count-1,Math.floor(k)),a=spine[i],b=spine[i+1],f=k-i
     const w=(a.width+(b.width-a.width)*f)*v
-    return [a.x+(b.x-a.x)*f-w*(a.dy+(b.dy-a.dy)*f),
-      a.y+(b.y-a.y)*f+w*(a.dx+(b.dx-a.dx)*f)]
+    return [a.x+(b.x-a.x)*f+w*(a.nx+(b.nx-a.nx)*f),
+      a.y+(b.y-a.y)*f+w*(a.ny+(b.ny-a.ny)*f)]
   }
   // Each fin has its own root, chords and span. Flukes fan out from the same joint.
   function point(part,u,v){
     if(part===0)return body(u,v)
     const a=sin(PI*u)
     if(part===1){
-      const p=spine[36], x=192*u+v*14*a, y=18*u+32*a*(1+v*.85)
-      return [p.x-p.dy*37+x*p.fx-y*p.fy,p.y+p.dx*37+x*p.fy+y*p.fx]
+      const p=spine[36], x=192*p.reach*u+v*14*a, y=18*u+32*p.fan*a*(1+v*.85)
+      return [p.x+p.nx*37*p.size+x*p.fx-y*p.fy,p.y+p.ny*37*p.size+x*p.fy+y*p.fx]
     }
     if(part===2)return body(.526+.197*u+.043*a*(1+v),-.87-a*(.41+.29*v))
     const p=spine[count], side=part===3?-1:1
     const lead=-11+111*u**2.2, trail=52+48*u+13*a
-    const x=lead+(trail-lead)*(.5+.5*v), y=side*(109*u+9*v*(1-u))
-    return [p.x+x*p.fx-y*p.fy,p.y+x*p.fy+y*p.fx]
+    const x=lead+(trail-lead)*(.5+.5*v), y=side*(109*u+9*v*(1-u))+p.curl*u*u
+    return [p.x+x*p.fx+y*p.sx,p.y+x*p.fy+y*p.sy]
   }
 
   // Cache luminous fish once. All subsequent frames use the same small sprites.
@@ -221,10 +232,29 @@
     }
   }
 
+  // Spray peels off the trailing flukes as they clear the surface.
+  const drops=Array.from({length:44},(_,i)=>{
+    const start=2.59+.42*rand()
+    flex(start)
+    const [x,y]=point(3+i%2,.26+.73*rand(),.85)
+    return {x,y,start,vx:18+rand()*81,vy:42+rand()*115,r:.5+rand()*1.2}
+  })
   function water(t){
     // Wake and spray are fixed to the water, so the animal passes through them.
-    const tide=smooth((t-.45)/1.1)*smooth((leap-t)/1.2)
+    const tide=smooth((t-1.05)/1.15)*smooth((7.7-t)/1.45)
     if(!tide)return
+    // Let the belly recede below the surface on entry.
+    const depth=ctx.createLinearGradient(0,385,0,560)
+    depth.addColorStop(0,'#05353700');depth.addColorStop(.44,'#0535375a')
+    depth.addColorStop(1,'#05353700')
+    ctx.globalAlpha=tide;ctx.fillStyle=depth;ctx.fillRect(0,385,800,175)
+    for(const {x,y,start,vx,vy,r} of drops){
+      const age=t-start
+      if(age<=0||age>=.86)continue
+      const px=x+age*vx,py=y+age*(345*age-vy)
+      ctx.globalAlpha=.79*smooth(age/.1)*smooth((.86-age)/.45)*smooth((398-py)/24)
+      line([[px,py],[px-vx*.018,py-(690*age-vy)*.018]],'#a3fff1',r)
+    }
     const sea=ctx.createLinearGradient(0,0,800,0)
     sea.addColorStop(0,'#5efeed00');sea.addColorStop(.46,'#75fff7');sea.addColorStop(.8,'#52efe4');sea.addColorStop(1,'#5efeed00')
     for(let k=0;k<10;k++){
@@ -237,14 +267,15 @@
       line(l,sea,k ? .85:1.4)
     }
     ctx.globalAlpha=1
-    for(const [start,cx,strength] of [[1.35,635,1.1],[3.62,116,1.04]]){
+    for(const [start,contact,strength] of [[2.03,349,.53],[2.31,619,1.04],[4.79,97,1.03],[5.16,255,.68]]){
       const age=t-start
       if(age<0||age>1.95)continue
+      const cx=contact+age*(start>4?88:36)
       ctx.globalAlpha=tide*(1-age/1.95)**2*smooth(age/.16)
       light(cx,390,96*strength,'#6affea64')
       for(let k=0;k<3;k++){
         const r=age*130+22*k
-        ctx.strokeStyle='#a4fff1a3';ctx.lineWidth=1.7-k*.4
+        ctx.strokeStyle='#a4fff1a3';ctx.lineWidth=1.25-k*.33
         ctx.beginPath();ctx.ellipse(cx,397,r,.1*r,0,0,tau);ctx.stroke()
       }
       for(const [dx,h,z,m] of foam){
@@ -265,14 +296,16 @@
   function draw(time){
     const t=Math.min(time%period,leap)
     // Integrate the extra flow from the kick and re-entry across every cycle.
-    const boost=1.4*Math.floor(time/period)+smooth((t-1.08)/.96)+.4*smooth((t-3)/1.05)
+    const boost=1.4*Math.floor(time/period)+smooth((t-1.91)/1.25)+.4*smooth((t-4.23)/1.42)
     const flow=.59*time+.48*boost
     flex(t)
     reset()
     ctx.clearRect(0,0,800,560)
     light(spine[39].x,spine[39].y,233,'#159f9429')
+    // Parallax keeps the forward current visible when the camera catches up.
+    const travel=2*Math.floor(time/period)+smooth(t/2)+smooth((t-4.5)/3.45)
     for(const [x,y,r,z] of dust){
-      const u=(x+time*(10+r*10))%800
+      const u=(x+time*(10+r*10)+travel*(62+r*85))%800
       ctx.globalAlpha=(.36+.28*sin(time+z))*clamp(Math.min(u,800-u)/76)
       circle(u,y+sin(z+time*.55)*11,r,z>5?'#ffe5ae':'#95ffec')
     }
@@ -284,10 +317,11 @@
   }
 
   // Start on first view. A slower tempo honours reduced motion without requiring a click.
-  let visible=false, paused=false, id, last=0, time=0
+  // Open on the approach. Subsequent breaches flow from the held pose.
+  let visible=false, paused=false, id, last=0, time=1.47
   function frame(now){
     const moving=time%period<leap
-    if(now-last>=(moving?15:31)){
+    if(now>last&&(moving||now-last>=31)){
       time+=Math.min(85,now-last)/1000*(motion.matches ? .68 : 1)
       last=now
       draw(time)
