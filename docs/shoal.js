@@ -10,39 +10,54 @@
   let seed=452
   function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
 
-  // One arc, then a long hold. Only time spent in view advances this clock.
-  const leap=4.6, crest=1.72, rest=30, period=leap+rest
-  // Ease into the rising pose used on the cover, then resume from that pose.
-  function leapTime(t){
-    if(t<crest)return crest*smooth(t/crest)
-    if(t<=crest+rest)return crest
-    return crest+(leap-crest)*smooth((t-crest-rest)/(leap-crest))
-  }
+  // Pivot x, nose y, head and tail angles, fluke and fin offsets.
+  // The tail finishes its kick while the nose hangs near the top of the arc.
+  // Repeating the endpoints of a cubic B-spline eases velocity and acceleration
+  // to zero on both sides of the hold, without stopping at intermediate poses.
+  const poses=[
+    [380,  85,  0.66,  0.49, -0.29,  0.40],
+    [372, 138,  0.42,  0.18, -0.37,  0.34],
+    [350, 339, -0.08, -0.19, -0.41,  0.19],
+    [348, 469, -0.25,  0.13,  0.27,  0.11],
+    [360, 249,  0.51, -0.17, -0.46,  0.18],
+    [382,  69,  0.96, -0.05, -0.39,  0.34],
+    [381,  51,  0.78, -0.04, -0.25,  0.50],
+    [391,  55,  0.67,  0.12, -0.12,  0.60],
+    [370,  83,  0.33,  0.35,  0.14,  0.63],
+    [343, 182, -0.14,  0.52,  0.41,  0.55],
+    [319, 337, -0.59,  0.27,  0.17,  0.34],
+    [283, 488, -0.75, -0.35, -0.23,  0.16],
+    [301, 491, -0.52, -0.89, -0.67,  0.05],
+    [345, 360, -0.04, -0.76, -0.43,  0.20],
+    [365, 193,  0.39, -0.04,  0.10,  0.35],
+    [378, 102,  0.63,  0.37, -0.08,  0.47],
+    [380,  85,  0.66,  0.49, -0.29,  0.40]
+  ]
+  const beat=.32
+  const leap=(poses.length+1)*beat, rest=30, period=leap+rest
   const count=100, pivot=45, spine=Array.from({length:count+1},()=>({}))
   function flex(t){
-    const phase=t<leap ? smooth(t/leap) : 0
-    const stroke=sin(tau*phase), lift=sin(PI*phase)**2
-    // The head leads the launch, then the flukes follow as the head turns down.
-    const landing=Math.min(0,stroke)**2
-    const x=354+42*stroke, y=270-119*lift+36*stroke**2+24*landing
-    const pitch=.26+.69*stroke-.33*lift
-    const bend=-.38+.95*lift-.49*stroke
-    const fluke=-.16+.27*lift-.34*stroke, sweep=.39+.17*lift-.19*stroke
+    const k=t/beat-1, i=Math.floor(k), f=k-i, g=1-f
+    const at=j=>poses[Math.max(0,Math.min(poses.length-1,i+j))]
+    const p0=at(-1), p1=at(0), p2=at(1), p3=at(2)
+    const [x,nose,pitch,tailPitch,fluke,sweep]=p1.map((v,j)=>
+      (g**3*p0[j]+(4-6*f*f+3*f**3)*v+(4-6*g*g+3*g**3)*p2[j]+f**3*p3[j])/6)
     for(let i=0;i<=count;i++){
-      const p=spine[i],u=i/count
-      const angle=pitch+bend*smooth((u-.19)/.78)
+      const u=i/count, p=spine[i]
+      const angle=pitch+(tailPitch-pitch)*smooth((u-.19)/.78)
       p.dx=cos(angle);p.dy=sin(angle)
       // Blunt rostrum, deep chest and a narrow tail stock.
       p.width=8+102*Math.pow(1-(1-u)**6,.55)*(1-smooth((u-.25)/.79)*.94)
     }
-    spine[pivot].x=x;spine[pivot].y=y
-    for(const dir of [-1,1]){
-      for(let i=pivot+dir;i>=0&&i<=count;i+=dir){
-        const p=spine[i],prev=spine[i-dir]
-        p.x=prev.x+dir*2.55*(p.dx+prev.dx)
-        p.y=prev.y+dir*2.55*(p.dy+prev.dy)
-      }
+    // Anchor the nose vertically and the centre of mass horizontally.
+    spine[0].x=0;spine[0].y=nose
+    for(let i=1;i<=count;i++){
+      const p=spine[i],prev=spine[i-1]
+      p.x=prev.x+2.55*(p.dx+prev.dx)
+      p.y=prev.y+2.55*(p.dy+prev.dy)
     }
+    const offset=x-spine[pivot].x
+    for(const p of spine)p.x+=offset
     const tail=spine[count], shoulder=spine[36]
     const a=Math.atan2(tail.dy,tail.dx)+fluke*.65
     const b=Math.atan2(shoulder.dy,shoulder.dx)+sweep
@@ -222,7 +237,7 @@
       line(l,sea,k ? .85:1.4)
     }
     ctx.globalAlpha=1
-    for(const [start,cx,strength] of [[1.22,638,.93],[2.94,146,.91]]){
+    for(const [start,cx,strength] of [[1.35,635,1.1],[3.62,116,1.04]]){
       const age=t-start
       if(age<0||age>1.95)continue
       ctx.globalAlpha=tide*(1-age/1.95)**2*smooth(age/.16)
@@ -248,14 +263,10 @@
   }
 
   function draw(time){
-    // Finish the entire opening breach before returning to the cover pose.
-    const elapsed=Math.max(0,time-leap)
-    const t=time<leap ? time : leapTime(elapsed%period)
-    // Integrate a gentle speed-up during the jump without restarting the school.
-    const arc=Math.min(t,leap)
-    const cycles=time<leap ? 0 : 1+Math.floor(elapsed/period)
-    const extra=cycles*leap+arc-sin(tau*arc/leap)*leap/tau
-    const flow=.59*time+.27*extra
+    const t=Math.min(time%period,leap)
+    // Integrate the extra flow from the kick and re-entry across every cycle.
+    const boost=1.4*Math.floor(time/period)+smooth((t-1.08)/.96)+.4*smooth((t-3)/1.05)
+    const flow=.59*time+.48*boost
     flex(t)
     reset()
     ctx.clearRect(0,0,800,560)
@@ -275,7 +286,7 @@
   // Start on first view. A slower tempo honours reduced motion without requiring a click.
   let visible=false, paused=false, id, last=0, time=0
   function frame(now){
-    const moving=time<leap||leapTime((time-leap)%period)!==crest
+    const moving=time%period<leap
     if(now-last>=(moving?15:31)){
       time+=Math.min(85,now-last)/1000*(motion.matches ? .68 : 1)
       last=now
